@@ -3,6 +3,7 @@
     <ItemGroup>
         <!-- Pin transitive dependency of WireMock.Net (GHSA-6527-9fp8-r4x6) -->
         <PackageReference Include="Microsoft.AspNetCore.WebUtilities" />
+        <PackageReference Include="Microsoft.Bcl.Cryptography" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" />
         <PackageReference Include="NUnit.Analyzers">
             <PrivateAssets>all</PrivateAssets>
