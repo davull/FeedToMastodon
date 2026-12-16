@@ -31,7 +31,8 @@ public static class HttpClientProvider
         {
             InnerHandler = new SocketsHttpHandler
             {
-                PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+                PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+                UseCookies = false
             }
         };
 

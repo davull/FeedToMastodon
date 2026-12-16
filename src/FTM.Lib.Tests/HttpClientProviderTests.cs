@@ -72,6 +72,28 @@ public class HttpClientProviderTests : TestBase
         response.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
     }
 
+    [Test]
+    public async Task Should_NotSendCookiesSetByServer()
+    {
+        _server
+            .Given(Request.Create().WithPath("/route").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Set-Cookie", "__cf_bm=abc; Path=/")
+                .WithBody("lorem ipsum"));
+
+        var client = HttpClientProvider.CreateHttpClient(TimeSpan.FromMilliseconds(10));
+        var uri = new Uri($"{_server.Url}/route");
+
+        await client.GetAsync(uri);
+        await client.GetAsync(uri);
+
+        _server.LogEntries.Count.ShouldBe(2);
+        _server.LogEntries
+            .ShouldAllBe(e => e.RequestMessage!.Headers == null
+                              || !e.RequestMessage.Headers.ContainsKey("Cookie"));
+    }
+
     private void SetupServer(params int[] status)
     {
         const string scenario = "my-scenario";
