@@ -42,9 +42,9 @@ public class FeedBackgroundWorker(WorkerContext context, IMastodonClient mastodo
                 catch (HttpRequestException ex)
                 {
                     Logger.LogError(
-                        "Error while processing feed {FeedUri}: Network error, status code {StatusCode} ({NumericStatusCode}), setting loop delay to {Delay}",
+                        "Error while processing feed {FeedUri}: Network error, status code {StatusCode} ({NumericStatusCode}), setting loop delay to {Delay}, details: {Details}",
                         Configuration.FeedUri, ex.StatusCode, (int)(ex.StatusCode ?? 0),
-                        Config.HttpRequestExceptionDelay);
+                        Config.HttpRequestExceptionDelay, ex.Message);
                     context.SetLoopDelay(Config.HttpRequestExceptionDelay);
                 }
                 catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException innerException)
