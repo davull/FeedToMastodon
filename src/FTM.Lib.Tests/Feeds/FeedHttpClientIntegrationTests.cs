@@ -1,4 +1,5 @@
-﻿using FTM.Lib.Feeds;
+﻿using System.Net;
+using FTM.Lib.Feeds;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -66,6 +67,53 @@ public class FeedHttpClientIntegrationTests : TestBase
         {
             Assert.Fail();
         }
+    }
+
+    [Test]
+    public async Task ReadString_Forbidden_ShouldThrow_HttpRequestException_WithResponseDetails()
+    {
+        _server
+            .Given(Request.Create()
+                .WithPath("/blocked.xml")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(403)
+                .WithHeader("cf-mitigated", "challenge")
+                .WithHeader("cf-ray", "a6ad7bbfbc0b4208-FRA")
+                .WithBody("<html>\n<title>Just a moment...</title>\n</html>"));
+
+        using var client = _server.CreateClient();
+        var uri = new Uri($"{_server.Url}/blocked.xml");
+
+        var ex = await Should.ThrowAsync<HttpRequestException>(() =>
+            FeedHttpClient.ReadString(uri, client, "\"abc\"", CancellationToken.None));
+
+        ex.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        ex.Message.ShouldContain("cf-mitigated: challenge");
+        ex.Message.ShouldContain("cf-ray: a6ad7bbfbc0b4208-FRA");
+        ex.Message.ShouldContain("sent ETag: \"abc\"");
+        ex.Message.ShouldContain("body: <html> <title>Just a moment...</title> </html>");
+    }
+
+    [Test]
+    public async Task ReadString_ErrorWithLongBody_ShouldTruncateBodyInMessage()
+    {
+        _server
+            .Given(Request.Create()
+                .WithPath("/error.xml")
+                .UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(404)
+                .WithBody(new string('x', 1000)));
+
+        using var client = _server.CreateClient();
+        var uri = new Uri($"{_server.Url}/error.xml");
+
+        var ex = await Should.ThrowAsync<HttpRequestException>(() =>
+            FeedHttpClient.ReadString(uri, client, null, CancellationToken.None));
+
+        ex.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        ex.Message.ShouldEndWith("body: " + new string('x', 300));
     }
 
     private void SetupServer()
