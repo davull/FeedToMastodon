@@ -2,7 +2,21 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "enabledManagers": [
         "nuget",
-        "dockerfile"
+        "dockerfile",
+        "github-actions",
+        "custom.regex"
+    ],
+    "customManagers": [
+        {
+            "customType": "regex",
+            "description": "Pin tool versions used by GitHub workflows",
+            "managerFilePatterns": [
+                "/^\\.github/workflows/.+\\.yml$/"
+            ],
+            "matchStrings": [
+                "# renovate: datasource=(?<datasource>[^\\s]+) depName=(?<depName>[^\\s]+)\\s+[A-Z_]+_VERSION:\\s*\"(?<currentValue>[^\"]+)\""
+            ]
+        }
     ],
     "packageRules": [
         {
@@ -36,6 +50,18 @@
                 "/^System\\./"
             ],
             "minimumReleaseAge": null
+        },
+        {
+            "description": "Update Renovate itself only once per week",
+            "matchManagers": [
+                "custom.regex"
+            ],
+            "matchDepNames": [
+                "renovate"
+            ],
+            "schedule": [
+                "on saturday"
+            ]
         }
     ],
     "labels": [

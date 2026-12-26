@@ -1,4 +1,5 @@
 module.exports = {
     platform: "github",
-    repositories: ["davull/FeedToMastodon"]
+    repositories: ["davull/FeedToMastodon"],
+    platformCommit: "enabled"
 }
