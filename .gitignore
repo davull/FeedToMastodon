@@ -12,7 +12,6 @@ docker-ftm-feed-config.ini
 
 # Build artifacts
 .out/
-.sbom/
 
 # Ignore macOS system files
 .DS_Store
