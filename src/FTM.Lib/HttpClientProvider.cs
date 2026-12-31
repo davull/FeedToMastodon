@@ -8,6 +8,7 @@ namespace FTM.Lib;
 public static class HttpClientProvider
 {
     private const string UserAgent = "FeedToMastodonBot/1.0";
+    private const long MaxResponseSizeInBytes = 20 * 1024 * 1024;
 
     public static HttpClient CreateHttpClient(TimeSpan? delay = null)
     {
@@ -36,7 +37,10 @@ public static class HttpClientProvider
             }
         };
 
-        var httpClient = new HttpClient(resilienceHandler);
+        var httpClient = new HttpClient(resilienceHandler)
+        {
+            MaxResponseContentBufferSize = MaxResponseSizeInBytes
+        };
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
         return httpClient;
     }
