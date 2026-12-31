@@ -89,6 +89,13 @@ public static class Dummies
             items);
     }
 
+    public static string NestedHtml(int depth, string text = "lorem ipsum")
+    {
+        var openingTags = string.Concat(Enumerable.Repeat("<div>", depth));
+        var closingTags = string.Concat(Enumerable.Repeat("</div>", depth));
+        return openingTags + text + closingTags;
+    }
+
     public static RateLimit RateLimit(
         int limit = 300,
         int remaining = 0,
