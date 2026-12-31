@@ -20,30 +20,14 @@ public static class FeedItemPoster
             "Processing feed \"{Title}\", Id {Id}, Found {RelevantCount} new items, Total {TotalCount}",
             feed.Title, feed.Id, itemsToPost.Count, feed.Items.Count);
 
-        var statuses = CreateStatuses(itemsToPost, context);
-
-        foreach (var (item, status) in statuses)
+        foreach (var item in itemsToPost)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            await ProcessStatus(item, feed.Title, status, savePost, postStatus, context, cancellationToken);
+            await ProcessItem(item, feed.Title, savePost, postStatus, context, cancellationToken);
         }
     }
 
-    private static IEnumerable<(FeedItem, MastodonStatus)> CreateStatuses(
-        List<FeedItem> itemsToPost, WorkerContext context)
-    {
-        return itemsToPost.Select(item =>
-        {
-            var status = StatusBuilder.CreateStatus(item,
-                context.Configuration.Tags,
-                context.Configuration.SummarySeparators,
-                context.Configuration.MaxStatusLength,
-                context.Configuration.DefaultLanguage);
-            return (item, status);
-        });
-    }
-
-    private static async Task ProcessStatus(FeedItem item, string? feedTitle, MastodonStatus status,
+    private static async Task ProcessItem(FeedItem item, string? feedTitle,
         SavePost savePost, PostStatus postStatus, WorkerContext context,
         CancellationToken cancellationToken)
     {
@@ -52,6 +36,11 @@ public static class FeedItemPoster
 
         try
         {
+            var status = StatusBuilder.CreateStatus(item,
+                context.Configuration.Tags,
+                context.Configuration.SummarySeparators,
+                context.Configuration.MaxStatusLength,
+                context.Configuration.DefaultLanguage);
             var statusId = await postStatus(status, context, cancellationToken);
             await savePost(feedId: item.FeedId, itemId: item.ItemId,
                 statusId: statusId, feedTitle: feedTitle);

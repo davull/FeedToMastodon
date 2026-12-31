@@ -23,6 +23,20 @@ public class StatusSanitizerTests : TestBase
         actual.ShouldBe(expected);
     }
 
+    [Test]
+    public void Sanitize_WithModeratelyNestedHtml_Should_RemoveHtmlTags()
+    {
+        var actual = StatusSanitizer.Sanitize(Dummies.NestedHtml(depth: 100, text: "test"));
+        actual.ShouldBe("test");
+    }
+
+    [Test]
+    public void Sanitize_WithTooDeeplyNestedHtml_Should_Throw()
+    {
+        var content = Dummies.NestedHtml(depth: 1_000);
+        Should.Throw<Exception>(() => StatusSanitizer.Sanitize(content));
+    }
+
     [TestCaseSource(typeof(FeedTestsProvider), nameof(FeedTestsProvider.FeedsTestCases))]
     public void FeedDescription_Should_BeSanitized(Feed feed)
     {

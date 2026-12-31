@@ -91,4 +91,40 @@ public class FeedItemPosterTests
         static Task<string> PostStatus(MastodonStatus status, WorkerContext _, CancellationToken __)
             => Task.FromResult(postStatusId);
     }
+
+    [Test]
+    public async Task ProcessFeed_WithTooDeeplyNestedHtml_Should_SkipItemAndPostOthers()
+    {
+        var postedStatuses = new List<string>();
+        var savedItemIds = new List<string>();
+
+        FeedItem[] items =
+        [
+            Dummies.FeedItem(itemId: "item-3", title: "Title 3"),
+            Dummies.FeedItem(itemId: "item-2", title: "Title 2", summary: Dummies.NestedHtml(depth: 1_000)),
+            Dummies.FeedItem(itemId: "item-1", title: "Title 1")
+        ];
+
+        var feed = Dummies.Feed(items: items);
+        var context = Dummies.WorkerContext(Dummies.FeedConfiguration());
+
+        await FeedItemPoster.ProcessFeed(feed, [], SavePost, PostStatus, context);
+
+        postedStatuses.Count.ShouldBe(2);
+        postedStatuses[0].ShouldContain("Title 1");
+        postedStatuses[1].ShouldContain("Title 3");
+        savedItemIds.ShouldBe(["item-1", "item-3"]);
+
+        Task SavePost(string feedId, string itemId, string statusId, string? feedTitle)
+        {
+            savedItemIds.Add(itemId);
+            return Task.CompletedTask;
+        }
+
+        Task<string> PostStatus(MastodonStatus status, WorkerContext _, CancellationToken __)
+        {
+            postedStatuses.Add(status.Status);
+            return Task.FromResult("status-id");
+        }
+    }
 }
