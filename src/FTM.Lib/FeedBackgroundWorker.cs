@@ -55,6 +55,11 @@ public class FeedBackgroundWorker(WorkerContext context, IMastodonClient mastodo
                         innerException.Message);
                     context.SetLoopDelay(Config.HttpRequestExceptionDelay);
                 }
+                catch (RateLimitException)
+                {
+                    context.ETag = null;
+                    context.SetLoopDelay(Config.MastodonRateLimitExceptionDelay);
+                }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     Logger.LogError(ex, "Error while processing feed {FeedUri}: {Message}",

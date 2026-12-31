@@ -58,7 +58,7 @@ public static class FeedItemPoster
                     ex.RateLimit.Limit, ex.RateLimit.Remaining, ex.RateLimit.Reset);
             }
 
-            context.SetLoopDelay(Config.MastodonRateLimitExceptionDelay);
+            throw;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

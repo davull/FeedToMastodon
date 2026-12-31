@@ -1,4 +1,6 @@
-﻿namespace FTM.Lib.Tests;
+﻿using FTM.Lib.Mastodon;
+
+namespace FTM.Lib.Tests;
 
 public class FeedItemPosterTests
 {
@@ -125,6 +127,45 @@ public class FeedItemPosterTests
         {
             postedStatuses.Add(status.Status);
             return Task.FromResult("status-id");
+        }
+    }
+
+    [Test]
+    public async Task ProcessFeed_WithRateLimit_Should_StopPostingAndThrow()
+    {
+        var postedStatuses = new List<string>();
+        var savedItemIds = new List<string>();
+
+        FeedItem[] items =
+        [
+            Dummies.FeedItem(itemId: "item-3", title: "Title 3"),
+            Dummies.FeedItem(itemId: "item-2", title: "Title 2"),
+            Dummies.FeedItem(itemId: "item-1", title: "Title 1")
+        ];
+
+        var feed = Dummies.Feed(items: items);
+        var context = Dummies.WorkerContext(Dummies.FeedConfiguration());
+
+        await Should.ThrowAsync<RateLimitException>(() =>
+            FeedItemPoster.ProcessFeed(feed, [], SavePost, PostStatus, context));
+
+        postedStatuses.Count.ShouldBe(2);
+        postedStatuses[0].ShouldContain("Title 1");
+        postedStatuses[1].ShouldContain("Title 2");
+        savedItemIds.ShouldBe(["item-1"]);
+
+        Task SavePost(string feedId, string itemId, string statusId, string? feedTitle)
+        {
+            savedItemIds.Add(itemId);
+            return Task.CompletedTask;
+        }
+
+        Task<string> PostStatus(MastodonStatus status, WorkerContext _, CancellationToken __)
+        {
+            postedStatuses.Add(status.Status);
+            return postedStatuses.Count == 2
+                ? throw new RateLimitException()
+                : Task.FromResult("status-id");
         }
     }
 }
