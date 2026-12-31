@@ -26,7 +26,7 @@
                 "pin",
                 "digest"
             ],
-            "automerge": true,
+            "automerge": false,
             "autoApprove": false,
             "groupName": "all non-major dependencies",
             "groupSlug": "all-minor-patch",
@@ -36,7 +36,7 @@
             "matchUpdateTypes": [
                 "major"
             ],
-            "automerge": true,
+            "automerge": false,
             "autoApprove": false,
             "minimumReleaseAge": "3 days"
         },
