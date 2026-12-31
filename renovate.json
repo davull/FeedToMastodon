@@ -52,6 +52,13 @@
             "minimumReleaseAge": null
         },
         {
+            "description": "Digests have no release date to wait for",
+            "matchUpdateTypes": [
+                "digest"
+            ],
+            "minimumReleaseAgeBehaviour": "timestamp-optional"
+        },
+        {
             "description": "Update Renovate itself only once per week",
             "matchManagers": [
                 "custom.regex"
