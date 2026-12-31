@@ -94,6 +94,21 @@ public class HttpClientProviderTests : TestBase
                               || !e.RequestMessage.Headers.ContainsKey("Cookie"));
     }
 
+    [Test]
+    public async Task WithTooLargeResponse_Should_ThrowHttpRequestException()
+    {
+        _server
+            .Given(Request.Create().WithPath("/route").UsingGet())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithBody(new byte[20 * 1024 * 1024 + 1]));
+
+        var client = HttpClientProvider.CreateHttpClient(TimeSpan.FromMilliseconds(10));
+        var uri = new Uri($"{_server.Url}/route");
+
+        await Should.ThrowAsync<HttpRequestException>(() => client.GetAsync(uri));
+    }
+
     private void SetupServer(params int[] status)
     {
         const string scenario = "my-scenario";
